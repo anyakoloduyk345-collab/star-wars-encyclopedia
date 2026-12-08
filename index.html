@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Енциклопедія Star Wars</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fff5f9 0%, #fce7f3 55%, #f5d0fe 100%);
+      color: #3b1236;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #f472b6;
+      padding: 14px 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #831843;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #fbcfe8;
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(219, 39, 119, 0.08);
+    }
+    .tab-btn {
+      background: transparent;
+      color: #6b2149;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      background: #fce7f3;
+    }
+    .tab-btn.active {
+      background: #ec4899;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.35);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 720px) {
+      .controls { grid-template-columns: 2fr 1fr; }
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #f9a8d4;
+      background: rgba(255, 255, 255, 0.9);
+      color: #3b1236;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #db2777;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+    }
+    input::placeholder {
+      color: #9d5c82;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #fbcfe8;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(190, 24, 93, 0.07);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #ec4899;
+      box-shadow: 0 8px 22px rgba(219, 39, 119, 0.14);
+    }
+    .card-title {
+      color: #be185d;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: #fce7f3;
+      border: 1px solid #f9a8d4;
+      color: #5b1843;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 25, 66, 0.45);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff8fc;
+      border: 1px solid #f472b6;
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 14px 34px rgba(131, 24, 67, 0.22);
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-title { color: #be185d; font-size: 1.2rem; font-weight: 700; }
+    .close-btn {
+      background: #fce7f3;
+      color: #831843;
+      border: 1px solid #f9a8d4;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .close-btn:hover {
+      background: #fbcfe8;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #fbcfe8;
+      font-size: 0.92rem;
+    }
+    .k { color: #834269; }
+    .v { color: #3b1236; font-weight: 600; text-align: right; }
+  </style>
+</head>
+<body>
+  <header>Енциклопедія Star Wars</header>
+  <div class="wrap">
+    <div class="tabs" id="tabs"></div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Пошук за назвою..." />
+      <select id="filterSelect"></select>
+    </div>
+    <div class="grid" id="cardsGrid"></div>
+  </div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="close-btn" id="closeBtn">Закрити</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const UA_NAMES = {
+      'Luke Skywalker': 'Люк Скайвокер',
+      'C-3PO': 'C-3PO',
+      'R2-D2': 'R2-D2',
+      'Darth Vader': 'Дарт Вейдер',
+      'Leia Organa': 'Лея Органи',
+      'Owen Lars': 'Овен Ларс',
+      'Beru Whitesun lars': 'Беру Ларс',
+      'R5-D4': 'R5-D4',
+      'Biggs Darklighter': 'Біггс Дарклайтер',
+      'Obi-Wan Kenobi': 'Обі-Ван Кенобі',
+      'Tatooine': 'Татуїн',
+      'Alderaan': 'Алдераан',
+      'Yavin IV': 'Явін IV',
+      'Hoth': 'Гот',
+      'Dagobah': 'Дагоба',
+      'Bespin': 'Беспін',
+      'Endor': 'Ендор',
+      'Naboo': 'Набу',
+      'Coruscant': 'Корусант',
+      'Kamino': 'Каміно',
+      'Millennium Falcon': 'Тисячолітній сокіл',
+      'X-wing': 'Винищувач X-wing',
+      'TIE Advanced x1': 'Перехоплювач TIE Advanced x1',
+      'Star Destroyer': 'Зоряний руйнівник',
+      'Sand Crawler': 'Піскохід',
+      'AT-AT': 'Крокохід AT-AT',
+      'Human': 'Людина',
+      'Droid': 'Дроїд',
+      'Trandoshan': 'Трандошанин',
+      'A New Hope': 'Нова надія',
+      'The Empire Strikes Back': 'Імперія завдає удару у відповідь',
+      'Return of the Jedi': 'Повернення джедая',
+      'The Phantom Menace': 'Прихована загроза',
+      'Attack of the Clones': 'Атака клонів',
+      'Revenge of the Sith': 'Помста ситхів'
+    };
+
+    const FIELD_LABELS = {
+      height: 'Зріст (см)',
+      mass: 'Маса (кг)',
+      hair_color: 'Колір волосся',
+      skin_color: 'Колір шкіри',
+      eye_color: 'Колір очей',
+      birth_year: 'Рік народження',
+      gender: 'Стать',
+      climate: 'Клімат',
+      terrain: 'Рельєф',
+      diameter: 'Діаметр (км)',
+      gravity: 'Гравітація',
+      population: 'Населення',
+      rotation_period: 'Період обертання (год)',
+      orbital_period: 'Орбітальний період (днів)',
+      model: 'Модель',
+      starship_class: 'Клас корабля',
+      vehicle_class: 'Клас транспорту',
+      manufacturer: 'Виробник',
+      hyperdrive_rating: 'Рейтинг гіпердвигуна',
+      crew: 'Екіпаж',
+      passengers: 'Пасажири',
+      cost_in_credits: 'Вартість (кредитів)',
+      max_atmosphering_speed: 'Макс. швидкість в атмосфері',
+      classification: 'Класифікація',
+      designation: 'Призначення',
+      average_height: 'Середній зріст (см)',
+      average_lifespan: 'Тривалість життя (років)',
+      language: 'Мова',
+      episode_id: 'Номер епізоду',
+      director: 'Режисер',
+      producer: 'Продюсер',
+      release_date: 'Дата виходу'
+    };
+
+    const VALUE_MAP = {
+      male: 'Чоловіча',
+      female: 'Жіноча',
+      hermaphrodite: 'Гермафродит',
+      'n/a': 'Н/Д',
+      none: 'Відсутнє',
+      unknown: 'Невідомо',
+      arid: 'Пустельний',
+      temperate: 'Помірний',
+      frozen: 'Крижаний',
+      murky: 'Похмурий / туманний',
+      windy: 'Вітряний',
+      tropical: 'Тропічний',
+      mammal: 'Ссавець',
+      reptilian: 'Рептилія',
+      artificial: 'Штучний',
+      sentient: 'Розумний',
+      wheeled: 'Колісний',
+      'assault walker': 'Штурмовий крокохід',
+      blond: 'Світле',
+      brown: 'Каштанове / карі',
+      black: 'Чорне',
+      fair: 'Світла',
+      light: 'Світла',
+      white: 'Біла',
+      blue: 'Блакитні',
+      yellow: 'Жовті',
+      red: 'Червоні',
+      '1 standard': '1 стандартна',
+      '1.1 standard': '1.1 стандартної',
+      desert: 'Пустеля',
+      grassy: 'Трав’янисті пагорби',
+      swamps: 'болота',
+      tundra: 'Тундра',
+      ice: 'лід',
+      caves: 'печери',
+      indefinite: 'Необмежена'
+    };
+
+    const DATA = {
+      people: [
+        { name: 'Luke Skywalker', gender: 'male', birth_year: '19ДБЯ', height: '172', mass: '77', eye_color: 'blue', hair_color: 'blond', skin_color: 'fair' },
+        { name: 'Leia Organa', gender: 'female', birth_year: '19ДБЯ', height: '150', mass: '49', eye_color: 'brown', hair_color: 'brown', skin_color: 'light' },
+        { name: 'Darth Vader', gender: 'male', birth_year: '41.9ДБЯ', height: '202', mass: '136', eye_color: 'yellow', hair_color: 'none', skin_color: 'white' },
+        { name: 'R2-D2', gender: 'n/a', birth_year: '33ДБЯ', height: '96', mass: '32', eye_color: 'red', hair_color: 'n/a', skin_color: 'white, blue' }
+      ],
+      planets: [
+        { name: 'Tatooine', climate: 'arid', population: '200000', diameter: '10465', terrain: 'desert', gravity: '1 standard' },
+        { name: 'Naboo', climate: 'temperate', population: '4500000000', diameter: '12120', terrain: 'grassy hills, swamps', gravity: '1 standard' },
+        { name: 'Hoth', climate: 'frozen', population: 'unknown', diameter: '7200', terrain: 'tundra, ice, caves', gravity: '1.1 standard' }
+      ],
+      starships: [
+        { name: 'Millennium Falcon', model: 'Легкий вантажний корабель YT-1300', hyperdrive_rating: '0.5', crew: '4', passengers: '6', manufacturer: 'Corellian Engineering Corporation' },
+        { name: 'X-wing', model: 'Винищувач T-65 X-wing', hyperdrive_rating: '1.0', crew: '1', passengers: '0', manufacturer: 'Incom Corporation' },
+        { name: 'Star Destroyer', model: 'Зоряний руйнівник типу «Імперський I»', hyperdrive_rating: '2.0', crew: '47060', passengers: 'n/a', manufacturer: 'Kuat Drive Yards' }
+      ],
+      vehicles: [
+        { name: 'Sand Crawler', vehicle_class: 'wheeled', crew: '46', passengers: '30', model: 'Піщаний екскаватор' },
+        { name: 'AT-AT', vehicle_class: 'assault walker', crew: '5', passengers: '40', model: 'Штурмовий крокохід' }
+      ],
+      species: [
+        { name: 'Human', classification: 'mammal', language: 'Галактична базова', average_height: '180', average_lifespan: '120', designation: 'sentient' },
+        { name: 'Droid', classification: 'artificial', language: 'Двоїчний / без мови', average_height: 'n/a', average_lifespan: 'indefinite', designation: 'sentient' },
+        { name: 'Trandoshan', classification: 'reptilian', language: 'Дош', average_height: '200', average_lifespan: 'unknown', designation: 'sentient' }
+      ],
+      films: [
+        { title: 'A New Hope', episode_id: 4, director: 'Джордж Лукас', producer: 'Гері Курц, Рік МакКаллум', release_date: '1977-05-25' },
+        { title: 'The Empire Strikes Back', episode_id: 5, director: 'Ірвін Кершнер', producer: 'Гері Курц, Рік МакКаллум', release_date: '1980-05-17' }
+      ]
+    };
+
+    const CATS = {
+      people: { label: 'Персонажі', fKey: 'gender', opts: [['all','Усі статі'],['male','Чоловіча'],['female','Жіноча'],['n/a','Н/Д']] },
+      planets: { label: 'Планети', fKey: 'climate', opts: [['all','Усі клімати'],['arid','Пустельний'],['temperate','Помірний'],['frozen','Крижаний']] },
+      starships: { label: 'Кораблі', fKey: 'hyperdrive_rating', opts: [['all','Усі кораблі'],['fast','Швидкий (≤ 1.0)'],['slow','Звичайний (> 1.0)']] },
+      vehicles: { label: 'Транспорт', fKey: null, opts: [['all','Увесь транспорт']] },
+      species: { label: 'Види', fKey: 'classification', opts: [['all','Усі класифікації'],['mammal','Ссавець'],['reptilian','Рептилія'],['artificial','Штучний']] },
+      films: { label: 'Фільми', fKey: null, opts: [['all','Усі епізоди']] }
+    };
+
+    let state = { cat: 'people', q: '', filter: 'all', remote: null };
+
+    const trName = (val) => {
+      if (!val) return 'Без назви';
+      return UA_NAMES[val] || String(val).replace(/BBY/gi, 'ДБЯ');
+    };
+
+    const fmt = (v) => {
+      if (v === undefined || v === null || v === '') return '—';
+      const raw = String(v).replace(/BBY/gi, 'ДБЯ');
+      const low = raw.trim().toLowerCase();
+      if (VALUE_MAP[low]) return VALUE_MAP[low];
+      return raw.split(',').map((part) => {
+        const p = part.trim().toLowerCase();
+        return VALUE_MAP[p] || part.trim();
+      }).join(', ');
+    };
+
+    function getFiltered() {
+      const list = state.remote || DATA[state.cat] || [];
+      return list.filter((it) => {
+        const rawTitle = String(it.name || it.title || '').toLowerCase();
+        const uaTitle = trName(it.name || it.title || '').toLowerCase();
+        if (state.q) {
+          const query = state.q.toLowerCase();
+          if (!rawTitle.includes(query) && !uaTitle.includes(query)) return false;
+        }
+        const fKey = CATS[state.cat].fKey;
+        if (state.filter !== 'all' && fKey) {
+          if (state.cat === 'starships') {
+            const r = parseFloat(it.hyperdrive_rating);
+            if (Number.isNaN(r)) return false;
+            return state.filter === 'fast' ? r <= 1.0 : r > 1.0;
+          }
+          if (!String(it[fKey] || '').toLowerCase().includes(state.filter.toLowerCase())) return false;
+        }
+        return true;
+      });
+    }
+
+    function chipsFor(it) {
+      if (state.cat === 'people') return [`Стать: ${fmt(it.gender)}`, `Рік: ${fmt(it.birth_year)}`, `Зріст: ${fmt(it.height)} см`];
+      if (state.cat === 'planets') return [`Клімат: ${fmt(it.climate)}`, `Населення: ${fmt(it.population)}`];
+      if (state.cat === 'starships') return [`Модель: ${fmt(it.model)}`, `Гіпердвигун: ${fmt(it.hyperdrive_rating)}`];
+      if (state.cat === 'vehicles') return [`Клас: ${fmt(it.vehicle_class)}`, `Екіпаж: ${fmt(it.crew)}`];
+      if (state.cat === 'species') return [`Клас: ${fmt(it.classification)}`, `Мова: ${fmt(it.language)}`];
+      if (state.cat === 'films') return [`Режисер: ${fmt(it.director)}`, `Дата: ${fmt(it.release_date)}`];
+      return [];
+    }
+
+    function render() {
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = Object.entries(CATS).map(([k, v]) =>
+        `<button class="tab-btn ${state.cat === k ? 'active' : ''}" data-cat="${k}">${v.label}</button>`
+      ).join('');
+
+      tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.onclick = () => {
+          state.cat = btn.dataset.cat;
+          state.filter = 'all';
+          state.remote = null;
+          renderFilterOptions();
+          render();
+          fetchSwapi();
+        };
+      });
+
+      const items = getFiltered();
+      const gridEl = document.getElementById('cardsGrid');
+      gridEl.innerHTML = items.length ? items.map((it, idx) => {
+        const title = state.cat === 'films'
+          ? `Епізод ${it.episode_id}: ${trName(it.title)}`
+          : trName(it.name);
+        return `
+          <div class="card" data-idx="${idx}">
+            <div class="card-title">${title}</div>
+            <div class="chips">${chipsFor(it).map((c) => `<span class="chip">${c}</span>`).join('')}</div>
+          </div>
+        `;
+      }).join('') : `<div class="card"><div class="card-title">Записів не знайдено</div></div>`;
+
+      gridEl.querySelectorAll('.card').forEach((card) => {
+        card.onclick = () => {
+          const it = items[Number(card.dataset.idx)];
+          if (!it) return;
+          document.getElementById('modalTitle').textContent = state.cat === 'films'
+            ? `Епізод ${it.episode_id}: ${trName(it.title)}`
+            : trName(it.name);
+          document.getElementById('modalBody').innerHTML = Object.entries(it)
+            .filter(([k, v]) => !Array.isArray(v) && !String(v).startsWith('http') && k !== 'name' && k !== 'title' && k !== 'opening_crawl' && k !== 'url' && k !== 'created' && k !== 'edited')
+            .map(([k, v]) => `<div class="row"><span class="k">${FIELD_LABELS[k] || k}</span><span class="v">${fmt(v)}</span></div>`).join('');
+          document.getElementById('modalBg').classList.add('open');
+        };
+      });
+    }
+
+    function renderFilterOptions() {
+      const sel = document.getElementById('filterSelect');
+      sel.innerHTML = CATS[state.cat].opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+      sel.value = state.filter;
+    }
+
+    async function fetchSwapi() {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 2500);
+        const res = await fetch(`https://swapi.dev/api/${state.cat}/`, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.results) && json.results.length) {
+            state.remote = json.results;
+            render();
+          }
+        }
+      } catch {}
+    }
+
+    document.getElementById('searchInput').oninput = (e) => { state.q = e.target.value; render(); };
+    document.getElementById('filterSelect').onchange = (e) => { state.filter = e.target.value; render(); };
+    document.getElementById('closeBtn').onclick = () => document.getElementById('modalBg').classList.remove('open');
+    document.getElementById('modalBg').onclick = (e) => { if (e.target.id === 'modalBg') e.target.classList.remove('open'); };
+
+    renderFilterOptions();
+    render();
+    fetchSwapi();
+  </script>
+</body>
+</html>
